@@ -1,2 +1,0 @@
-299.99,food,festival
-500.0,transport,meeting
