@@ -11,7 +11,6 @@ class Expense:
 
 class ExpenseManager:
     def __init__(self, username):
-        # Each user gets their own file
         self.filename = f"{username}_expenses.txt"
         self.expenses = self.load_expenses()
 
@@ -36,15 +35,12 @@ class ExpenseManager:
     def get_total(self):
         return sum(e.amount for e in self.expenses)
 
-
-# -------------------- Streamlit UI --------------------
 import streamlit as st
 from PIL import Image
 
 img = Image.open("expense.png")
 st.image(img, width=300, clamp=False)
 
-# Ask for username (unique file per user)
 username = st.text_input("Enter your name (to save your expenses):")
 
 if username:
