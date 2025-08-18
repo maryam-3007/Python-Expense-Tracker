@@ -8,9 +8,11 @@ class Expense:
         """Convert this expense to a line for file storage"""
         return f"{self.amount},{self.category},{self.description}\n"
 
+
 class ExpenseManager:
-    def __init__(self, filename="expense.txt"):
-        self.filename = filename
+    def __init__(self, username):
+        # Each user gets their own file
+        self.filename = f"{username}_expenses.txt"
         self.expenses = self.load_expenses()
 
     def add_expense(self, expense):
@@ -33,28 +35,36 @@ class ExpenseManager:
 
     def get_total(self):
         return sum(e.amount for e in self.expenses)
-    
 
+
+# -------------------- Streamlit UI --------------------
 import streamlit as st
 from PIL import Image
 
 img = Image.open("expense.png")
-st.image(img, width=300,clamp=False)
+st.image(img, width=300, clamp=False)
 
-manager = ExpenseManager()
-amount = st.number_input("Amount", min_value=0.0)
-category = st.text_input("Category (e.g., Food, Bills)")
-description = st.text_input("Description")
+# Ask for username (unique file per user)
+username = st.text_input("Enter your name (to save your expenses):")
 
-if st.button("Add Expense"):
-    exp = Expense(amount, category, description)
-    manager.add_expense(exp)
-    st.success("Expense added successfully!")
+if username:
+    manager = ExpenseManager(username)
 
-if manager.expenses:
-    st.subheader("Expenses List:")
-    for e in manager.expenses:
-        st.write(f"{e.category}: Rs {e.amount} - {e.description}")
+    amount = st.number_input("Amount", min_value=0.0)
+    category = st.text_input("Category (e.g., Food, Bills)")
+    description = st.text_input("Description")
 
-    st.subheader("Total Amount Spent:")
-    st.write(f"Rs {manager.get_total():.2f}")
+    if st.button("Add Expense"):
+        exp = Expense(amount, category, description)
+        manager.add_expense(exp)
+        st.success("Expense added successfully!")
+
+    if manager.expenses:
+        st.subheader("Expenses List:")
+        for e in manager.expenses:
+            st.write(f"{e.category}: Rs {e.amount} - {e.description}")
+
+        st.subheader("Total Amount Spent:")
+        st.write(f"Rs {manager.get_total():.2f}")
+else:
+    st.warning("Please enter your name to load your personal expense file.")
